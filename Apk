@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mavicik AI - Resmi Web Sitesi</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon.png">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 15px;
+            background-color: #f0f9ff;
+            color: #0f172a;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: #ffffff;
+            padding: 14px;
+            border-radius: 16px;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.1);
+        }
+        .logo-alan {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-alan img {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #0284c7;
+        }
+        .logo-alan h2 {
+            margin: 0;
+            color: #0369a1;
+            font-size: 20px;
+        }
+        .logo-alan span {
+            font-size: 12px;
+            color: #64748b;
+            display: block;
+        }
+        .apk-btn {
+            background-color: #16a34a;
+            color: white;
+            text-decoration: none;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(22, 163, 74, 0.3);
+        }
+        .chat-kutu {
+            background: #ffffff;
+            padding: 18px;
+            border-radius: 16px;
+            min-height: 150px;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+            line-height: 1.5;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e0f2fe;
+        }
+        .input-alan {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        input {
+            padding: 14px;
+            font-size: 16px;
+            width: 100%;
+            box-sizing: border-box;
+            border: 2px solid #bae6fd;
+            border-radius: 12px;
+            outline: none;
+        }
+        input:focus {
+            border-color: #0284c7;
+        }
+        button {
+            padding: 14px;
+            font-size: 16px;
+            width: 100%;
+            background-color: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:active {
+            background-color: #0369a1;
+        }
+    </style>
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js');
+      }
+    </script>
+</head>
+<body>
+
+    <div class="header">
+        <div class="logo-alan">
+            <img src="icon.png" alt="Mavicik AI Logo">
+            <div>
+                <h2>Mavicik AI</h2>
+                <span>Akıllı Asistan</span>
+            </div>
+        </div>
+        <a href="mavicik-ai.apk" download class="apk-btn">APK İndir</a>
+    </div>
+
+    <div id="cevap" class="chat-kutu">Cik cik! Merhaba, ben Mavicik AI. Bana istediğini sorabilir veya sağ üstteki butondan Android uygulamamı indirebilirsin!</div>
+
+    <div class="input-alan">
+        <input type="text" id="soru" placeholder="Mavicik AI'ya bir şey sor...">
+        <button onclick="soruSor()">Gönder</button>
+    </div>
+
+    <script>
+        const API_KEY = "BURAYA_API_ANAHTARINIZI_YAPISTIRIN";
+        const SISTEM_TALIMATI = "Senin adın Mavicik AI. Sembolün sevimli bir mavi muhabbet kuşu. Kullanıcıya neşeli, yardımsever ve anlaşılır cevaplar ver.";
+
+        async function soruSor() {
+            const soruInput = document.getElementById("soru");
+            const soru = soruInput.value.trim();
+            const cevapKutusu = document.getElementById("cevap");
+            
+            if (!soru) return;
+            
+            cevapKutusu.innerText = "Mavicik AI düşünüyor...";
+            soruInput.value = "";
+
+            const url = `https://googleapis.com{API_KEY}`;
+            
+            const veri = {
+                system_instruction: { parts: [{ text: SISTEM_TALIMATI }] },
+                contents: [{ parts: [{ text: soru }] }]
+            };
+
+            try {
+                const yanit = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(veri)
+                });
+                const sonuc = await yanit.json();
+                
+                if (sonuc.candidates && sonuc.candidates[0]) {
+                    cevapKutusu.innerText = sonuc.candidates[0].content.parts[0].text;
+                } else {
+                    cevapKutusu.innerText = "Hata: API anahtarını kontrol edin. (" + JSON.stringify(sonuc) + ")";
+                }
+            } catch (hata) {
+                cevapKutusu.innerText = "Bağlantı hatası oluştu: " + hata;
+            }
+        }
+    </script>
+
+</body>
+</html>
